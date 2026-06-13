@@ -1,8 +1,6 @@
 #include "../include/framebuffer.h"
 #include "../include/font8x8.h" // Your downloaded font array
 
-// Define the globals here. kmain will set these values.
-
 
 // Internal state for our text renderer
 static uint32_t cursor_x = 0;
@@ -30,8 +28,9 @@ void fb_clear(const uint32_t color) {
 }
 
 void fb_put_pixel(const uint32_t x, const uint32_t y, const uint32_t color) {
-    // Bounds checking to prevent writing memory outside the screen
-    if (x >= fb_width || y >= fb_height) return;
+    // bounds check
+    if (x >= fb_width || y >= fb_height)
+        return;
 
     // Pitch is bytes-per-row. We use a byte pointer (uint8_t*) to do exact math,
     // then cast back to a 32-bit pointer to write the hex color.
@@ -47,21 +46,18 @@ void fb_draw_char(const char c) {
         return;
     }
 
-    // Only print basic ASCII
-    if ((uint8_t)c > 127) return;
+    // only basic ASCII
+    if ((uint8_t)c > 127)
+        return;
 
-    // Grab the 8-byte array for this specific character
+    // grab character from font map
     const uint8_t *glyph = font8x8_basic[(uint8_t)c];
-
     for (int cy = 0; cy < 8; cy++) {
         for (int cx = 0; cx < 8; cx++) {
-            // Bitwise magic: check if the bit at the current pixel is a 1 or 0
-            // 1 << (7 - cx) isolates the exact bit for the column we are on
-            if (glyph[cy] & (1 << cx)) {
-                fb_put_pixel(cursor_x + cx, cursor_y + cy, current_fg);
-            } else {
-                fb_put_pixel(cursor_x + cx, cursor_y + cy, current_bg);
-            }
+            if (glyph[cy] & (1 << cx))
+                fb_put_pixel(cursor_x + cx, cursor_y + cy, current_fg); // fill
+            else
+                fb_put_pixel(cursor_x + cx, cursor_y + cy, current_bg); // empty
         }
     }
 
@@ -76,7 +72,6 @@ void fb_draw_char(const char c) {
 }
 
 void fb_draw_string(const char *str) {
-    while (*str) {
+    while (*str)
         fb_draw_char(*str++);
-    }
 }

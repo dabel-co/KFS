@@ -7,7 +7,7 @@ SRCS_C    := $(wildcard $(SRCDIR)/*.c)
 
 # Convert the .c and .asm source lists into .o object lists
 OBJS_C    := $(SRCS_C:.c=.o)
-OBJ_ASM   := $(SRCDIR)/boot.o
+OBJ_ASM   := $(SRCDIR)/boot.o $(SRCDIR)/idt_load.o $(SRCDIR)/interrupts.o
 
 # Combine them into one master OBJS list
 OBJS      := $(OBJ_ASM) $(OBJS_C)
@@ -52,7 +52,7 @@ $(ISO_NAME): $(NAME)
 # ------------ run ------------------------------------------------------------
 run: $(ISO_NAME)
 	@echo "=> Booting via QEMU..."
-	qemu-system-i386 -cdrom $(ISO_NAME) -monitor stdio
+	qemu-system-i386 -cdrom $(ISO_NAME) -monitor stdio -no-reboot -d int
 
 # ------------ housekeeping ---------------------------------------------------
 clean:
